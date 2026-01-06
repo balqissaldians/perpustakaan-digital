@@ -1,0 +1,88 @@
+<?php
+include 'koneksi.php';
+
+if (isset($_GET['id'])) {
+    $id = $_GET['id'];
+    $id = intval($id);
+    $query = "DELETE FROM book WHERE id = $id";
+    mysqli_query($koneksi, $query);
+    header("Location: dashboard.php");
+    exit;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<style>
+  .img-fixed {
+    height: 300px;
+    object-fit: cover;
+    width: 100%;
+  }
+</style>
+
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">RPL MEMBACA</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link active" href="create.php">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="dashboard.php">Data</a></li>
+      </ul>
+      <a href="index.php"><button class="btn btn-danger">Logout</button></a>
+    </div>
+  </div>
+</nav>
+ 
+<div class="container mt-4">
+  <h3 class="text-center mb-4">Data Buku</h3>
+  <?php
+    include 'koneksi.php';
+    $result = mysqli_query($koneksi, "SELECT * FROM book ORDER BY id DESC");
+
+    if (mysqli_num_rows($result) > 0):
+  ?>
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    <?php while ($row = mysqli_fetch_assoc($result)): ?>
+      <div class="col">
+        <div class="card h-100">
+<img src="<?= $row['link_gambar'] ?>" class="card-img-top img-fixed" alt="gambar" onerror="this.onerror=null;this.src='https://via.placeholder.com/150';">
+
+          <div class="card-body">
+            <h5 class="card-title"><?= htmlspecialchars($row['judul']) ?></h5>
+            <p class="card-text">
+              <strong>Tahun:</strong> <?= $row['tahun'] ?><br>
+              <strong>Penulis:</strong> <?= $row['penulis'] ?><br>
+              <strong>Penerbit:</strong> <?= $row['penerbit'] ?><br>
+              <strong>Isi:</strong> <?= $row['isi'] ?>
+            </p>
+            
+            <div class="btn">
+            <a href="edit.php?id=<?php echo $row['id']; ?>" class="btn btn-warning">Edit</a>
+            <a href="dashboard.php?id=<?php echo $row['id']; ?>" onclick="return confirm
+             ('apakah anda yakin ingin menghapus data ini?')" 
+            class="btn btn-danger">Hapus</a>
+            </div>
+            
+
+          </div>
+        </div>
+      </div>
+    <?php endwhile; ?>
+  </div>
+  <?php else: ?>
+    <div class="alert alert-info text-center">Tidak ada data.</div>
+  <?php endif; ?>
+</div>
+<div class="d-flex justify-content-center mt-5">
+        <a href="create.php" role="button" class="btn btn-info">Tambah Data</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
